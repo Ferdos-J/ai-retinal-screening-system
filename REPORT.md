@@ -250,3 +250,60 @@ Each test case maps directly to documented system requirements. Table 23.1 summa
 * **Testing Methods & Justification:** Automated API integration testing, boundary value analysis, negative input testing, and latency benchmarking using `pytest` and `TestClient`.
 * **Key Results, Failures & Corrections:** 4 of 5 tests passed initially; boundary test `T04` revealed an unhandled `0-byte` empty upload crash (`500`), which was fixed in `utils.py` and verified (`5/5 PASS`).
 * **Links to Evidence & Bug-Fix Commits:** `tests/test_api.py`, `src/backend/utils.py`, `docs/evidence-week6/pytest-all-passed.png` (`test: add automated pytest suite and fix 0-byte empty upload validation bug`).
+
+## Reproducibility, Installation, and System Integration
+
+### 32. System Integration & Architecture
+The integrated retinal screening prototype connects the React + Vite + TypeScript frontend (`src/frontend/src/App.tsx`, `src/frontend/src/index.css`) to the FastAPI backend (`src/backend/main.py`, `src/backend/model.py`, `src/backend/utils.py`), custom-trained YOLOv8 weights (`src/backend/best.pt`), and local JSON patient record storage (`src/backend/data/patient_records.json`).
+
+** 33. End-to-End Integrated Workflow:**
+1. The user uploads a `JPEG` or `PNG` fundus image in the React interface and configures the confidence threshold (`0.10`–`0.90`).
+2. The frontend sends a `multipart/form-data` request to `POST /predict/?conf=...`.
+3. `utils.py` enforces MIME-type (`image/jpeg`, `image/png`) and file-size (`<= 10 MB`) validation, returning `HTTP 400` for invalid inputs.
+4. `model.py` executes YOLOv8 inference using `best.pt`, returning detected lesion classes, confidence scores, `[x1, y1, x2, y2]` coordinates, and inference duration.
+5. `utils.py` computes a deterministic Pre-Surgical Risk Score (`0–100`) and surgical triage status (`LOW`, `MODERATE`, or `HIGH` risk).
+6. The frontend draws lesion bounding boxes on an interactive HTML5 `<canvas>` (with zoom, contrast, and box-visibility toggles) and saves clinician-submitted reports to `src/backend/data/patient_records.json` via `POST /records/`.
+
+### 34. Environment & Dependency Documentation
+- **Operating System & Hardware:** macOS (MacBook Air) for local integration and execution; NVIDIA Tesla T4 GPU (Google Colab) for YOLOv8 training.
+- **Languages & Runtimes:** Python 3.11+ (local virtual environment), Python 3.13 + PyTorch CUDA (Google Colab), Node.js / npm with TypeScript.
+- **Backend Frameworks & Libraries:** `fastapi`, `uvicorn`, `ultralytics`, `pillow`, `python-multipart`.
+- **Frontend Frameworks & Libraries:** `react`, `vite`, `typescript` (`src/frontend/package.json`).
+- **Configuration & Data:** `src/backend/best.pt` (YOLOv8 lesion weights) and `src/backend/data/patient_records.json` (local JSON record store).
+- **Security Hygiene:** No API keys, tokens, or real patient clinical records are committed to Git; `venv/`, `node_modules/`, and local temporary artifacts are excluded from version control.
+
+### 35. Clean-Environment Installation & Execution Procedure
+1. Clone `https://github.com/Ferdos-J/ai-retinal-screening-system.git` and navigate into `ai-retinal-screening-system`.
+2. Create and activate a Python virtual environment (`python3 -m venv src/backend/venv` and `source src/backend/venv/bin/activate`).
+3. Install backend packages (`pip install fastapi uvicorn ultralytics pillow python-multipart`) and verify `src/backend/best.pt` is present.
+4. Start FastAPI on port `8000`: `python3 -m uvicorn main:app --app-dir src/backend --host 127.0.0.1 --port 8000`.
+5. In a second terminal, run `npm install` and `npm run dev` inside `src/frontend` and open `http://localhost:5173/`.
+
+### 36. Reproducibility Test Results (`R01`–`R06`)
+- **Test Date:** December 4, 2026
+- **Environment:** macOS (MacBook Air), Python `venv` + Uvicorn (`127.0.0.1:8000`), Vite (`localhost:5173`)
+- **Repository:** `https://github.com/Ferdos-J/ai-retinal-screening-system`
+- **Tester:** Ferdos Jamal Mohamed Berhan (clean-session / fresh-terminal verification; peer hardware/session test documented as a limitation)
+
+| ID | Operation | Expected Result | Actual Result / Status |
+| :--- | :--- | :--- | :--- |
+| **R01** | Clone repository | Repository and `src/backend` + `src/frontend` structure available | **Pass** — Repository structure verified locally and on GitHub `main`. |
+| **R02** | Install dependencies | Backend Python packages and frontend npm packages install cleanly | **Pass** — Dependencies installed in `src/backend/venv` and `src/frontend/node_modules`. |
+| **R03** | Configure system | `best.pt` loads at startup; `/health` returns status OK; light UI theme renders | **Pass** — `best.pt` loaded cleanly and light high-contrast UI verified. |
+| **R04** | Build / start | Uvicorn (`8000`) and Vite (`5173`) start without runtime errors | **Pass** — Both servers started and communicated over HTTP/CORS. |
+| **R05** | Main use case | Fundus upload returns lesion detections, bounding boxes, risk score, and persists patient record | **Pass** — Detected focal lesions (e.g., Soft Exudates at `49.2%`), rendered canvas boxes, computed risk score (`22 / 100`), and saved record across refresh. |
+| **R06** | Run tests | Invalid file uploads rejected (`HTTP 400`) and `/records/` CRUD persists | **Pass** — Invalid upload validation and record persistence verified; automated `pytest` suite planned next. |
+
+### 37. Results & Retraining Summary
+Retraining YOLOv8 on the IDRiD detection dataset (`yolov8m_idrid_v2`, `imgsz=640`, `patience=25`) produced updated weights (`src/backend/best.pt`). Training and validation loss curves (`results.png`) showed steady convergence in box, classification, and DFL losses alongside rising precision, recall, and `mAP50`, while validation predictions (`val_batch0_pred.jpg`) confirmed multi-class focal lesion localization on fundus images. In live end-to-end UI tests, screening completed in sub-second latency (`703 ms`), displayed `[x1, y1, x2, y2]` bounding boxes on the clinical canvas, and persisted saved patient screening records across page reloads.
+
+### 38. Development Stage 5 Record
+- **Date and objective:** December 4, 2026 (Week 7) — Complete full-stack integration, retrain and deploy updated YOLOv8 lesion weights (`best.pt`), refine clinical UI contrast/layout, and document reproducible installation steps.
+- **Integrated components:** `src/frontend/src/App.tsx`, `src/frontend/src/index.css`, `src/backend/main.py`, `src/backend/model.py`, `src/backend/utils.py`, `src/backend/best.pt`, and `src/backend/data/patient_records.json`.
+- **Technical decision:** Retained FastAPI with a local JSON file (`patient_records.json`) so any developer can run full screening and patient record persistence locally without external database configuration.
+- **Problem and solution:**
+  1. *Frontend dark-mode contrast & layout:* Overrode Vite's default dark styling in `index.css` and `App.tsx`, fixed button/input contrast, left-aligned the `"Fundus Image (JPEG/PNG)"` label, and streamlined the latency display to milliseconds.
+  2. *Colab dataset `valid/images` path error:* Updated `data.yaml` split paths in Colab prior to retraining `yolov8m_idrid_v2` and copying `best.pt` into `src/backend/`.
+  3. *Git push `HTTP 400` on large weights pack:* Increased `http.postBuffer` and pushed commits to `origin/main` (`https://github.com/Ferdos-J/ai-retinal-screening-system/commits/main`).
+- **Evidence and test results:** Verified `/health`, `POST /predict/`, `<canvas>` lesion overlays, Pre-Surgical Risk Score output, patient record reload persistence, `results.png`, `val_batch0_pred.jpg`, and `R01`–`R06`.
+- **Limitations and next step:** Running the system currently requires starting Uvicorn and Vite in two separate terminals, and automated `pytest` integration tests are not yet included; next steps are executing a peer reproducibility check, adding automated backend smoke tests, and finalizing the SWE497 defense presentation.
