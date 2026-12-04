@@ -302,8 +302,7 @@ Retraining YOLOv8 on the IDRiD detection dataset (`yolov8m_idrid_v2`, `imgsz=640
 - **Integrated components:** `src/frontend/src/App.tsx`, `src/frontend/src/index.css`, `src/backend/main.py`, `src/backend/model.py`, `src/backend/utils.py`, `src/backend/best.pt`, and `src/backend/data/patient_records.json`.
 - **Technical decision:** Retained FastAPI with a local JSON file (`patient_records.json`) so any developer can run full screening and patient record persistence locally without external database configuration.
 - **Problem and solution:**
-  1. *Frontend dark-mode contrast & layout:* Overrode Vite's default dark styling in `index.css` and `App.tsx`, fixed button/input contrast, left-aligned the `"Fundus Image (JPEG/PNG)"` label, and streamlined the latency display to milliseconds.
-  2. *Colab dataset `valid/images` path error:* Updated `data.yaml` split paths in Colab prior to retraining `yolov8m_idrid_v2` and copying `best.pt` into `src/backend/`.
-  3. *Git push `HTTP 400` on large weights pack:* Increased `http.postBuffer` and pushed commits to `origin/main` (`https://github.com/Ferdos-J/ai-retinal-screening-system/commits/main`).
+  1. *Colab dataset `valid/images` path error:* Updated `data.yaml` split paths in Colab prior to retraining `yolov8m_idrid_v2` and copying `best.pt` into `src/backend/`.
+  2. *Git push `HTTP 400` on large weights pack:* Increased `http.postBuffer` and pushed commits to `origin/main` (`https://github.com/Ferdos-J/ai-retinal-screening-system/commits/main`).
 - **Evidence and test results:** Verified `/health`, `POST /predict/`, `<canvas>` lesion overlays, Pre-Surgical Risk Score output, patient record reload persistence, `results.png`, `val_batch0_pred.jpg`, and `R01`–`R06`.
 - **Limitations and next step:** Running the system currently requires starting Uvicorn and Vite in two separate terminals, and automated `pytest` integration tests are not yet included; next steps are executing a peer reproducibility check, adding automated backend smoke tests, and finalizing the SWE497 defense presentation.
