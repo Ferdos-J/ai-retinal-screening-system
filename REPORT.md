@@ -111,7 +111,7 @@ During Week 3 initial planning (Figure 3.1), Cornerstone.js and Firebase Cloud F
 3. YOLOv8 Inference & Risk Engine (src/backend/model.py, src/backend/utils.py, src/backend/best.pt): Validates uploaded files, runs YOLOv8 inference on in-memory PIL.Image buffers, measures processing latency, and calculates the Pre-Surgical Risk Score (0-100).
 4. Local JSON Patient Record Store (src/backend/data/patient_records.json): Replaced external Firebase configuration with a self-contained local JSON archive so any developer or evaluator can run full CRUD persistence offline without API keys or cloud setup.
 
-![Figure 3.1: The Updated Week 3 Architecture Diagram](docs/design/architecture.drawio.jpg)
+![Figure 3.1: The Updated Week 3 Architecture Diagram](docs/design/Architecture.drawio.jpg)
 *Figure 3.1: The Updated Week 3 Architecture Diagram.*
 
 ### 3.3 End-to-End Control & Data Flow
