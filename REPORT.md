@@ -335,7 +335,7 @@ In local end-to-end screening tests with the FastAPI backend and React frontend 
 ![Figure 8.3: Light-mode clinical screening interface showing canvas lesion overlay, 1178 ms latency readout, and Pre-Surgical Risk Score.](docs/screenshots/CanvasOverlay.png)
 *Figure 8.3: Light-mode clinical screening interface showing canvas lesion overlay, 1178 ms latency readout, and Pre-Surgical Risk Score.*
 
-![Figure 8.4: Saved patient screening record table persisting after browser refresh.](docs/Saved_Records.png)
+![Figure 8.4: Saved patient screening record table persisting after browser refresh.](docs/SavedPatientRecords.png)
 *Figure 8.4: Saved patient screening record table persisting after browser refresh.*
 
 ---
