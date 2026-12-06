@@ -1,1 +1,36 @@
-[]
+[
+  {
+    "record_id": "18CB5F4C",
+    "created_at": "2026-12-04T20:34:38.703988+00:00",
+    "patient_id": "PT-2026-001",
+    "patient_name": "Ahmet Yilmaz",
+    "patient_age": 45,
+    "planned_procedure": "LASIK Refractive Surgery",
+    "eye_side": "OD (Right Eye)",
+    "filename": "2cfe8703f265_png.rf.3003a5ab79813c98e949651dd61df4b9.jpg",
+    "confidence_threshold": 0.45,
+    "processing_time_seconds": 1.178,
+    "risk_assessment": {
+      "risk_score": 15,
+      "risk_level": "LOW",
+      "clearance_status": "LOW RISK \u2014 PROCEED WITH CAUTION",
+      "clinical_summary": "Detected 1 minor focal retinal marker(s). Recommend targeted macular OCT check prior to elective refractive or lens surgery.",
+      "anomaly_count": 1
+    },
+    "detections": [
+      {
+        "class_id": 1,
+        "class_name": "1",
+        "confidence": 0.5295,
+        "bbox": [
+          1294.81,
+          969.63,
+          1546.47,
+          1175.4
+        ],
+        "is_full_frame": false
+      }
+    ],
+    "clinician_notes": ""
+  }
+]
